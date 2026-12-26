@@ -1,8 +1,15 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { LeadsManagerClient } from "@/components/admin/LeadsManagerClient";
 import { getAdminConsultationLeads } from "@/services/analytics.service";
 
-export default async function AdminLeadsPage() {
+async function LeadsContent() {
+  await connection();
   const leads = await getAdminConsultationLeads();
+  return <LeadsManagerClient initialLeads={leads} />;
+}
+
+export default function AdminLeadsPage() {
   return (
     <div className="space-y-6">
       <div>
@@ -14,7 +21,9 @@ export default async function AdminLeadsPage() {
           <code>/contact</code> across intake stages.
         </p>
       </div>
-      <LeadsManagerClient initialLeads={leads} />
+      <Suspense fallback={<div className="h-40 rounded-xl border border-border bg-surface" />}>
+        <LeadsContent />
+      </Suspense>
     </div>
   );
 }

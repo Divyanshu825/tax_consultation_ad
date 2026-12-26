@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,7 +21,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ServiceDetailPage({
+async function ServiceDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -138,5 +139,17 @@ export default async function ServiceDetailPage({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <ServiceDetailContent params={params} />
+    </Suspense>
   );
 }

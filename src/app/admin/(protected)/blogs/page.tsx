@@ -1,11 +1,17 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { FilePlus2 } from "lucide-react";
 import { AdminBlogsTableClient } from "@/components/admin/AdminBlogsTableClient";
 import { getAdminBlogs } from "@/services/blog.service";
 
-export default async function AdminBlogsPage() {
+async function BlogsTableContent() {
+  await connection();
   const blogs = await getAdminBlogs();
+  return <AdminBlogsTableClient initialBlogs={blogs} />;
+}
 
+export default function AdminBlogsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -28,7 +34,9 @@ export default async function AdminBlogsPage() {
         </Link>
       </div>
 
-      <AdminBlogsTableClient initialBlogs={blogs} />
+      <Suspense fallback={<div className="h-48 rounded-xl border border-border bg-surface" />}>
+        <BlogsTableContent />
+      </Suspense>
     </div>
   );
 }

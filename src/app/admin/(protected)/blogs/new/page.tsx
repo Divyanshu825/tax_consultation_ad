@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { BlogCmsForm } from "@/components/admin/BlogCmsForm";
 import {
   getAdminAuthors,
@@ -6,7 +8,8 @@ import {
   getAdminTags,
 } from "@/services/blog.service";
 
-export default async function AdminNewBlogPage() {
+async function NewBlogContent() {
+  await connection();
   const [categories, tags, authors, existingBlogs] = await Promise.all([
     getAdminCategories(),
     getAdminTags(),
@@ -24,5 +27,13 @@ export default async function AdminNewBlogPage() {
         .slice(0, 8)
         .map((b) => ({ title: b.title, slug: b.slug }))}
     />
+  );
+}
+
+export default function AdminNewBlogPage() {
+  return (
+    <Suspense fallback={<div className="h-64 rounded-xl border border-border bg-surface" />}>
+      <NewBlogContent />
+    </Suspense>
   );
 }

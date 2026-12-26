@@ -1,8 +1,15 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { ResourcesManagerClient } from "@/components/admin/ResourcesManagerClient";
 import { getAdminResources } from "@/services/compliance.service";
 
-export default async function AdminResourcesPage() {
+async function ResourcesContent() {
+  await connection();
   const resources = await getAdminResources();
+  return <ResourcesManagerClient initialResources={resources} />;
+}
+
+export default function AdminResourcesPage() {
   return (
     <div className="space-y-6">
       <div>
@@ -14,7 +21,9 @@ export default async function AdminResourcesPage() {
           Storage or verified HTTPS file links.
         </p>
       </div>
-      <ResourcesManagerClient initialResources={resources} />
+      <Suspense fallback={<div className="h-40 rounded-xl border border-border bg-surface" />}>
+        <ResourcesContent />
+      </Suspense>
     </div>
   );
 }

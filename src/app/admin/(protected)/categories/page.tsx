@@ -1,8 +1,15 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { CategoriesManagerClient } from "@/components/admin/CategoriesManagerClient";
 import { getAdminCategories } from "@/services/blog.service";
 
-export default async function AdminCategoriesPage() {
+async function CategoriesContent() {
+  await connection();
   const categories = await getAdminCategories();
+  return <CategoriesManagerClient initialCategories={categories} />;
+}
+
+export default function AdminCategoriesPage() {
   return (
     <div className="space-y-6">
       <div>
@@ -14,7 +21,9 @@ export default async function AdminCategoriesPage() {
           navigation and blog filters.
         </p>
       </div>
-      <CategoriesManagerClient initialCategories={categories} />
+      <Suspense fallback={<div className="h-40 rounded-xl border border-border bg-surface" />}>
+        <CategoriesContent />
+      </Suspense>
     </div>
   );
 }

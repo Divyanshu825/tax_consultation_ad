@@ -1,8 +1,15 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { AuthorsManagerClient } from "@/components/admin/AuthorsManagerClient";
 import { getAdminAuthors } from "@/services/blog.service";
 
-export default async function AdminAuthorsPage() {
+async function AuthorsContent() {
+  await connection();
   const authors = await getAdminAuthors();
+  return <AuthorsManagerClient initialAuthors={authors} />;
+}
+
+export default function AdminAuthorsPage() {
   return (
     <div className="space-y-6">
       <div>
@@ -14,7 +21,9 @@ export default async function AdminAuthorsPage() {
           <code>/experts</code>.
         </p>
       </div>
-      <AuthorsManagerClient initialAuthors={authors} />
+      <Suspense fallback={<div className="h-40 rounded-xl border border-border bg-surface" />}>
+        <AuthorsContent />
+      </Suspense>
     </div>
   );
 }

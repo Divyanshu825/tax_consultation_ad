@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -15,6 +16,7 @@ import { getAdminAnalyticsOverview } from "@/services/analytics.service";
 import { getAdminBlogs, getAdminCategories } from "@/services/blog.service";
 
 async function AdminOverviewContent() {
+  await connection();
   const [blogs, categories, overview] = await Promise.all([
     getAdminBlogs(),
     getAdminCategories(),

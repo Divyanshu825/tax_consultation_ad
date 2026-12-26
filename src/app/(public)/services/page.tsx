@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
@@ -9,29 +11,12 @@ export const metadata: Metadata = {
     "Explore TaxPeCharcha services across Income Tax, GST registration & filing, TDS compliance, and business tax advisory.",
 };
 
-export default async function ServicesPage() {
+async function ServicesListContent() {
+  await connection();
   const services = await getPublishedServices();
 
   return (
-    <div className="bg-background">
-      <section className="border-b border-border bg-surface py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">
-            Our Services
-          </p>
-          <h1 className="mt-3 font-serif text-4xl font-semibold text-heading sm:text-5xl">
-            Tax, GST &amp; Financial Compliance Services
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
-            Structured guidance and compliance support tailored for Indian
-            individuals, professionals, startups, and MSMEs.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
               <Link
                 key={service.id}
@@ -80,6 +65,32 @@ export default async function ServicesPage() {
               </Link>
             ))}
           </div>
+  );
+}
+
+export default function ServicesPage() {
+  return (
+    <div className="bg-background">
+      <section className="border-b border-border bg-surface py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">
+            Our Services
+          </p>
+          <h1 className="mt-3 font-serif text-4xl font-semibold text-heading sm:text-5xl">
+            Tax, GST &amp; Financial Compliance Services
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
+            Structured guidance and compliance support tailored for Indian
+            individuals, professionals, startups, and MSMEs.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Suspense fallback={<div className="h-64 rounded-2xl border border-border bg-surface" />}>
+            <ServicesListContent />
+          </Suspense>
         </div>
       </section>
     </div>

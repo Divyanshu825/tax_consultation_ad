@@ -1,10 +1,12 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { BarChart3 } from "lucide-react";
 import { AnalyticsChartsClient } from "@/components/admin/AnalyticsChartsClient";
 import { getAdminAnalyticsOverview } from "@/services/analytics.service";
 import { getAdminBlogs, getAdminCategories } from "@/services/blog.service";
 
 async function AnalyticsContent() {
+  await connection();
   const [blogs, categories, overview] = await Promise.all([
     getAdminBlogs(),
     getAdminCategories(),

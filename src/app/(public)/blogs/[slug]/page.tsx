@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,7 +37,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function BlogDetailPage({
+async function BlogDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -186,5 +187,17 @@ export default async function BlogDetailPage({
         )}
       </article>
     </div>
+  );
+}
+
+export default function BlogDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <BlogDetailContent params={params} />
+    </Suspense>
   );
 }

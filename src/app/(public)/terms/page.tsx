@@ -13,7 +13,7 @@ export default function TermsPage() {
           Terms &amp; Conditions
         </h1>
         <p className="mt-3 text-xs text-muted-foreground">
-          Last updated: {new Date().getFullYear()}
+          Last updated: 2026
         </p>
 
         <div className="tpc-prose mt-8">

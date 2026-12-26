@@ -1,15 +1,21 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { AdminSettingsClient } from "@/components/admin/AdminSettingsClient";
 import {
   getLiveAppSettings,
   getPublicTaxRules,
 } from "@/services/settings.service";
 
-export default async function AdminSettingsPage() {
+async function SettingsContent() {
+  await connection();
   const [settings, rules] = await Promise.all([
     getLiveAppSettings(),
     getPublicTaxRules(),
   ]);
+  return <AdminSettingsClient initialSettings={settings} initialRules={rules} />;
+}
 
+export default function AdminSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
@@ -22,7 +28,9 @@ export default async function AdminSettingsPage() {
           code.
         </p>
       </div>
-      <AdminSettingsClient initialSettings={settings} initialRules={rules} />
+      <Suspense fallback={<div className="h-48 rounded-xl border border-border bg-surface" />}>
+        <SettingsContent />
+      </Suspense>
     </div>
   );
 }

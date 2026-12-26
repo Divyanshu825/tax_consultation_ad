@@ -1,8 +1,15 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { TagsManagerClient } from "@/components/admin/TagsManagerClient";
 import { getAdminTags } from "@/services/blog.service";
 
-export default async function AdminTagsPage() {
+async function TagsContent() {
+  await connection();
   const tags = await getAdminTags();
+  return <TagsManagerClient initialTags={tags} />;
+}
+
+export default function AdminTagsPage() {
   return (
     <div className="space-y-6">
       <div>
@@ -13,7 +20,9 @@ export default async function AdminTagsPage() {
           Organize tax sections, circulars, and topics for granular discovery.
         </p>
       </div>
-      <TagsManagerClient initialTags={tags} />
+      <Suspense fallback={<div className="h-40 rounded-xl border border-border bg-surface" />}>
+        <TagsContent />
+      </Suspense>
     </div>
   );
 }
