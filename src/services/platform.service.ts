@@ -2,15 +2,26 @@ import { getAdminDb } from "@/lib/firebase/admin";
 import { DEFAULT_SERVICES } from "@/lib/default-data";
 import type { Enquiry, PageContent, Service, Testimonial } from "@/types/database";
 
+function withTimeout<T>(promise: Promise<T>, ms = 3000): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error("Firestore timeout")), ms)
+    ),
+  ]);
+}
+
 export async function getPublishedServices(): Promise<Service[]> {
   const db = getAdminDb();
   if (!db) return DEFAULT_SERVICES;
   try {
-    const snap = await db
-      .collection("services")
-      .where("published", "==", true)
-      .orderBy("order", "asc")
-      .get();
+    const snap = await withTimeout(
+      db
+        .collection("services")
+        .where("published", "==", true)
+        .orderBy("order", "asc")
+        .get()
+    );
 
     if (snap.empty) return DEFAULT_SERVICES;
     return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Service));
