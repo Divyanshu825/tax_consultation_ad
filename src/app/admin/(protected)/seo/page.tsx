@@ -1,10 +1,13 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Globe } from "lucide-react";
 import { stripHtml } from "@/lib/utils/format";
 import { getAdminBlogs } from "@/services/blog.service";
 import { getLiveAppSettings } from "@/services/settings.service";
 
-export default async function AdminSeoPage() {
+async function SeoContent() {
+  await connection();
   const [blogs, settings] = await Promise.all([
     getAdminBlogs(),
     getLiveAppSettings(),
@@ -135,5 +138,13 @@ export default async function AdminSeoPage() {
         </table>
       </div>
     </div>
+  );
+}
+
+export default function AdminSeoPage() {
+  return (
+    <Suspense fallback={<div className="h-48 rounded-xl border border-border bg-surface" />}>
+      <SeoContent />
+    </Suspense>
   );
 }
