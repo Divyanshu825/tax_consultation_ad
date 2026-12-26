@@ -3,75 +3,75 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* TaxPeCharcha Editorial & Consultancy Palette — Light Mode */
-  --bg: #F7F5F0;
-  --bg-elevated: #EFECE5;
+  /* TaxPeCharcha Editorial & Consultancy Palette — Olive Green & Warm Ivory */
+  --bg: #F5F3EA;
+  --bg-elevated: #ECE9DC;
   --surface: #FFFFFF;
-  --primary: #142B3B;
-  --primary-hover: #0E202D;
+  --primary: #596B3F;
+  --primary-hover: #4A5934;
   --primary-foreground: #FFFFFF;
-  --secondary: #0F766E;
-  --secondary-hover: #0D635C;
-  --secondary-soft: rgba(15, 118, 110, 0.08);
-  --accent: #C6A15B;
-  --accent-soft: rgba(198, 161, 91, 0.14);
-  --heading: #172B38;
-  --text: #58656D;
-  --text-muted: #78858C;
-  --placeholder: #89949A;
-  --border: #E7E8E5;
-  --border-strong: #D3D5D0;
-  --warning-bg: #FEF9EC;
-  --warning-border: #C6A15B;
-  --info-bg: rgba(15, 118, 110, 0.06);
-  --info-border: #0F766E;
+  --secondary: #78865A;
+  --secondary-hover: #64714A;
+  --secondary-soft: rgba(120, 134, 90, 0.12);
+  --accent: #B69A60;
+  --accent-soft: rgba(182, 154, 96, 0.16);
+  --heading: #292D27;
+  --text: #454A42;
+  --text-muted: #6E746B;
+  --placeholder: #8A8F86;
+  --border: #E2DFD3;
+  --border-strong: #CCC8B8;
+  --warning-bg: #FAF5E6;
+  --warning-border: #B69A60;
+  --info-bg: rgba(89, 107, 63, 0.08);
+  --info-border: #596B3F;
 
   /* Semantic aliases for shared modules */
   --bg-primary: var(--bg);
   --bg-secondary: var(--bg-elevated);
   --text-primary: var(--heading);
   --text-secondary: var(--text);
-  --brand-navy: var(--primary);
-  --brand-royal: var(--secondary);
+  --brand-navy: #292D27;
+  --brand-royal: var(--primary);
   --brand-teal: var(--secondary);
   --brand-gold: var(--accent);
-  --navy: var(--primary);
+  --navy: #292D27;
   --emerald: var(--secondary);
 }
 
 .dark {
   /* TaxPeCharcha Editorial & Consultancy Palette — Dark Mode */
-  --bg: #0B151E;
-  --bg-elevated: #11202D;
-  --surface: #142534;
-  --primary: #1E3D54;
-  --primary-hover: #284F6B;
-  --primary-foreground: #F7F5F0;
-  --secondary: #149A8F;
-  --secondary-hover: #1AB3A6;
-  --secondary-soft: rgba(20, 154, 143, 0.14);
-  --accent: #D4B26F;
-  --accent-soft: rgba(212, 178, 111, 0.16);
-  --heading: #F3F1EC;
-  --text: #A3B1BA;
-  --text-muted: #7A8A94;
-  --placeholder: #6B7B85;
-  --border: #1E3345;
-  --border-strong: #2B465D;
-  --warning-bg: rgba(212, 178, 111, 0.12);
-  --warning-border: #D4B26F;
-  --info-bg: rgba(20, 154, 143, 0.12);
-  --info-border: #149A8F;
+  --bg: #161915;
+  --bg-elevated: #1E221C;
+  --surface: #222720;
+  --primary: #596B3F;
+  --primary-hover: #6C804E;
+  --primary-foreground: #FFFFFF;
+  --secondary: #8A9A69;
+  --secondary-hover: #9DAD7C;
+  --secondary-soft: rgba(138, 154, 105, 0.16);
+  --accent: #C7AB70;
+  --accent-soft: rgba(199, 171, 112, 0.16);
+  --heading: #F5F3EA;
+  --text: #C5C8C0;
+  --text-muted: #8E9389;
+  --placeholder: #73786F;
+  --border: #31372E;
+  --border-strong: #434B3F;
+  --warning-bg: rgba(199, 171, 112, 0.12);
+  --warning-border: #C7AB70;
+  --info-bg: rgba(138, 154, 105, 0.12);
+  --info-border: #8A9A69;
 
   --bg-primary: var(--bg);
   --bg-secondary: var(--bg-elevated);
   --text-primary: var(--heading);
   --text-secondary: var(--text);
-  --brand-navy: #0B151E;
-  --brand-royal: var(--secondary);
+  --brand-navy: #121511;
+  --brand-royal: var(--primary);
   --brand-teal: var(--secondary);
   --brand-gold: var(--accent);
-  --navy: #0B151E;
+  --navy: #121511;
   --emerald: var(--secondary);
 }
 
