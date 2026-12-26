@@ -48,6 +48,7 @@ const ADMIN_NAV = [
   { href: "/admin/seo", label: "SEO & Audit", icon: Globe },
   { href: "/admin/users", label: "Users & Roles", icon: Users },
   { href: "/admin/settings", label: "CMS Settings", icon: Settings },
+  { href: "/admin/wordpress", label: "WordPress", icon: Globe },
 ];
 
 export function AdminShell({

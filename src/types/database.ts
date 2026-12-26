@@ -82,6 +82,12 @@ export interface Blog {
   scheduledFor: string | null;
   createdAt: string;
   updatedAt: string;
+  contentSource?: "native" | "wordpress";
+  wpPostId?: number;
+  wpSourceUrl?: string;
+  wpLastSyncedAt?: string;
+  wpSyncStatus?: "synced" | "pending" | "failed" | "conflict";
+  wpContentHash?: string;
 }
 
 export interface Category {
@@ -438,5 +444,23 @@ export interface MediaAsset {
   title: string;
   altText: string;
   category?: string;
+  createdAt: string;
+}
+
+export type ContentSource = "native" | "wordpress";
+export type WpSyncStatus = "synced" | "pending" | "failed" | "conflict";
+
+export interface WordPressSyncLog {
+  id: string;
+  eventId: string;
+  wpPostId: number;
+  blogId?: string;
+  operation: "create" | "update" | "publish" | "draft" | "delete" | "import" | "conflict";
+  direction: "wp_to_tpc" | "tpc_to_wp";
+  previousStatus?: string;
+  currentStatus?: string;
+  success: boolean;
+  errorMessage?: string;
+  retryCount: number;
   createdAt: string;
 }
