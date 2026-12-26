@@ -102,12 +102,16 @@
 }
 
 html {
+  width: 100%;
+  min-height: 100%;
   background-color: var(--bg);
   color: var(--text);
   scroll-behavior: auto;
 }
 
 body {
+  width: 100%;
+  min-height: 100vh;
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -235,4 +239,27 @@ textarea::placeholder {
   padding: 0.15rem 0.35rem;
   border-radius: 0.25rem;
   color: var(--heading);
+}
+
+/* Ultra HD (2K / 4K / Ultra-Wide) Proportional Scaling */
+@media (min-width: 1920px) {
+  html {
+    font-size: 17px;
+  }
+
+  .max-w-7xl,
+  .max-w-6xl {
+    max-width: min(1920px, 92vw);
+  }
+}
+
+@media (min-width: 2560px) {
+  html {
+    font-size: 18px;
+  }
+
+  .max-w-7xl,
+  .max-w-6xl {
+    max-width: 1920px;
+  }
 }

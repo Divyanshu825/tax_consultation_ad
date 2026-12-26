@@ -82,7 +82,9 @@ export default function RootLayout({
         <MotionConfig reducedMotion="user">
           <ThemeSync />
           <CustomCursor />
-          {children}
+          <div className="mx-auto min-h-screen w-full max-w-[1920px] bg-background">
+            {children}
+          </div>
           <Toaster
             position="bottom-right"
             toastOptions={{
