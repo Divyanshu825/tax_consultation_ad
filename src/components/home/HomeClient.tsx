@@ -165,12 +165,11 @@ export function HomeClient({
     if (prefersReducedMotion || !rootRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Hero entrance
+      // Hero entrance (animate transform only so content is never stuck invisible)
       gsap.from(".hero-stagger", {
-        y: 24,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
+        y: 18,
+        duration: 0.7,
+        stagger: 0.08,
         ease: "power3.out",
         clearProps: "transform",
       });
@@ -205,14 +204,13 @@ export function HomeClient({
       // Scroll-triggered section reveals
       gsap.utils.toArray<HTMLElement>(".reveal-section").forEach((section) => {
         gsap.from(section, {
-          y: 28,
-          opacity: 0,
-          duration: 0.75,
+          y: 20,
+          duration: 0.65,
           ease: "power2.out",
           clearProps: "transform",
           scrollTrigger: {
             trigger: section,
-            start: "top 86%",
+            start: "top 88%",
             once: true,
           },
         });
