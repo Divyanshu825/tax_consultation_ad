@@ -97,6 +97,11 @@ export function BlogCmsForm({
   );
   const [featured, setFeatured] = useState(initialBlog?.featured ?? false);
   const [trending, setTrending] = useState(initialBlog?.trending ?? false);
+  const [syncToWordPress, setSyncToWordPress] = useState(
+    initialBlog
+      ? initialBlog.contentSource === "wordpress" || Boolean(initialBlog.wpPostId)
+      : true
+  );
 
   const [seoTitle, setSeoTitle] = useState(initialBlog?.seo.seoTitle ?? "");
   const [metaDescription, setMetaDescription] = useState(
@@ -236,6 +241,7 @@ export function BlogCmsForm({
         status: finalStatus,
         featured,
         trending,
+        syncToWordPress,
         scheduledFor:
           finalStatus === "scheduled" && scheduledFor
             ? new Date(scheduledFor).toISOString()
@@ -652,6 +658,15 @@ export function BlogCmsForm({
                   className="accent-[var(--brand-royal)]"
                 />
                 Mark as Trending Read
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={syncToWordPress}
+                  onChange={(e) => setSyncToWordPress(e.target.checked)}
+                  className="accent-[var(--brand-royal)]"
+                />
+                Sync / Publish to WordPress
               </label>
             </div>
           </div>

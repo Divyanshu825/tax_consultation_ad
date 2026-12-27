@@ -106,4 +106,33 @@ export const wordpressClient = {
     if (cfg.provider === "mock") return mockWordPressApi.listCategories();
     return wpFetch<WordPressCategory[]>("/categories?per_page=100");
   },
+
+  async uploadMediaFromUrl(imageUrl: string): Promise<number | null> {
+    const cfg = getWordPressConfig();
+    if (cfg.provider === "mock" || !cfg.baseUrl || !imageUrl) return null;
+
+    const imgRes = await fetch(imageUrl);
+    if (!imgRes.ok) return null;
+    const contentType = imgRes.headers.get("content-type") || "image/jpeg";
+    const ext = contentType.includes("png")
+      ? "png"
+      : contentType.includes("webp")
+      ? "webp"
+      : "jpg";
+    const buffer = await imgRes.arrayBuffer();
+
+    const uploadRes = await fetch(`${cfg.baseUrl}/wp-json/wp/v2/media`, {
+      method: "POST",
+      headers: {
+        Authorization: getAuthHeader(),
+        "Content-Type": contentType,
+        "Content-Disposition": `attachment; filename="taxpecharcha-${Date.now()}.${ext}"`,
+      },
+      body: buffer,
+    });
+
+    if (!uploadRes.ok) return null;
+    const media = (await uploadRes.json()) as { id?: number };
+    return media.id ?? null;
+  },
 };

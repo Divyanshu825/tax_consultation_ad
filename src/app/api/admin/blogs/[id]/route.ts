@@ -5,6 +5,7 @@ import { sanitizeRichHtml } from "@/lib/security/sanitize";
 import { buildSearchKeywords, estimateReadingTime, slugify } from "@/lib/utils/format";
 import { blogSchema } from "@/lib/validations/schemas";
 import { recordAuditLog } from "@/services/analytics.service";
+import { syncBlogToWordPress } from "@/lib/wordpress/wordpress.sync";
 import { CACHE_TAGS, revalidatePublicTags } from "@/services/revalidate";
 import type { AuthorProfile, Blog, Category } from "@/types/database";
 
@@ -61,6 +62,11 @@ export async function PATCH(
         }
       }
       await ref.update(patch);
+      if (existing.contentSource === "wordpress" || existing.wpPostId) {
+        await syncBlogToWordPress(id, { ...existing, ...patch }).catch((err) =>
+          console.error("WordPress quick-toggle sync failed:", err)
+        );
+      }
       revalidatePublicTags([CACHE_TAGS.blogs], ["/", "/blog", `/blog/${existing.slug}`]);
       return NextResponse.json({ blog: { ...existing, ...patch } });
     }
@@ -172,6 +178,15 @@ export async function PATCH(
     };
 
     await ref.set(updated);
+    if (
+      body.syncToWordPress === true ||
+      (body.syncToWordPress !== false &&
+        (existing.contentSource === "wordpress" || existing.wpPostId))
+    ) {
+      await syncBlogToWordPress(id, updated).catch((err) =>
+        console.error("WordPress update sync failed:", err)
+      );
+    }
     revalidatePublicTags(
       [CACHE_TAGS.blogs],
       ["/", "/blog", `/blog/${existing.slug}`, `/blog/${updated.slug}`]

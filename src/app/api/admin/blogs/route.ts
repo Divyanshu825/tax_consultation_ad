@@ -5,6 +5,7 @@ import { sanitizeRichHtml } from "@/lib/security/sanitize";
 import { buildSearchKeywords, estimateReadingTime, slugify } from "@/lib/utils/format";
 import { blogSchema } from "@/lib/validations/schemas";
 import { recordAuditLog } from "@/services/analytics.service";
+import { syncBlogToWordPress } from "@/lib/wordpress/wordpress.sync";
 import { getAdminBlogs } from "@/services/blog.service";
 import { CACHE_TAGS, revalidatePublicTags } from "@/services/revalidate";
 import type { AuthorProfile, Blog, Category } from "@/types/database";
@@ -143,6 +144,12 @@ export async function POST(request: Request) {
       entityId: blog.id,
       entityLabel: blog.title,
     });
+
+    if (body.syncToWordPress === true) {
+      await syncBlogToWordPress(blog.id, blog).catch((err) =>
+        console.error("WordPress create sync failed:", err)
+      );
+    }
 
     return NextResponse.json({ blog }, { status: 201 });
   } catch (error) {

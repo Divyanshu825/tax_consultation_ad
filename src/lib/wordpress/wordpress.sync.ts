@@ -99,6 +99,14 @@ export async function syncBlogToWordPress(
   }
 
   const payload = mapBlogToWpPayload(blog);
+  if (blog.coverImage) {
+    const mediaId = await wordpressClient
+      .uploadMediaFromUrl(blog.coverImage)
+      .catch(() => null);
+    if (mediaId) {
+      payload.featured_media = mediaId;
+    }
+  }
   let wpPost: WordPressPost;
 
   if (blog.wpPostId) {
@@ -168,6 +176,40 @@ export async function importAllFromWordPress(): Promise<{
         direction: "wp_to_tpc",
         success: false,
         errorMessage: err instanceof Error ? err.message : "Import failed",
+        retryCount: 0,
+      });
+    }
+  }
+
+  return summary;
+}
+
+export async function pushAllNativeBlogsToWordPress(): Promise<{
+  total: number;
+  pushed: number;
+  failed: number;
+}> {
+  const db = getAdminDb();
+  if (!db) throw new Error("Firebase Admin SDK is not configured.");
+
+  const snap = await db.collection("blogs").get();
+  const nativeDocs = snap.docs.filter((d) => !(d.data() as Blog).wpPostId);
+  const summary = { total: nativeDocs.length, pushed: 0, failed: 0 };
+
+  for (const doc of nativeDocs) {
+    try {
+      await syncBlogToWordPress(doc.id, doc.data() as Blog);
+      summary.pushed++;
+    } catch (err) {
+      summary.failed++;
+      await recordSyncLog({
+        eventId: `push-err-${doc.id}-${Date.now()}`,
+        wpPostId: 0,
+        blogId: doc.id,
+        operation: "create",
+        direction: "tpc_to_wp",
+        success: false,
+        errorMessage: err instanceof Error ? err.message : "Push failed",
         retryCount: 0,
       });
     }

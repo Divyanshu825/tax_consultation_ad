@@ -41,6 +41,7 @@ export interface WordPressUpsertPayload {
   date?: string;
   categories?: number[];
   tags?: number[];
+  featured_media?: number;
 }
 
 export interface WordPressConfig {

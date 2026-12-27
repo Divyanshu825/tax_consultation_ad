@@ -29,6 +29,7 @@ export function WordPressManagerClient({
   const [logs, setLogs] = useState<WordPressSyncLog[]>(initialLogs);
   const [testing, setTesting] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [pushing, setPushing] = useState(false);
 
   const refreshStatus = async () => {
     const res = await fetch("/api/admin/wordpress");
@@ -84,6 +85,29 @@ export function WordPressManagerClient({
       toast.error("Network error during import");
     } finally {
       setImporting(false);
+    }
+  };
+
+  const handlePushAll = async () => {
+    setPushing(true);
+    try {
+      const res = await fetch("/api/admin/wordpress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "push_all" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Push failed");
+        return;
+      }
+      const s = data.summary;
+      toast.success(`Pushed ${s.pushed} of ${s.total} local blogs to WordPress!`);
+      await refreshStatus();
+    } catch {
+      toast.error("Network error pushing blogs");
+    } finally {
+      setPushing(false);
     }
   };
 
@@ -157,6 +181,20 @@ export function WordPressManagerClient({
             <DownloadCloud className="h-4 w-4" />
           )}
           Import / Sync Posts from WordPress
+        </button>
+
+        <button
+          type="button"
+          onClick={handlePushAll}
+          disabled={pushing}
+          className="inline-flex items-center gap-2 rounded-lg border border-secondary bg-secondary/10 px-4 py-2 text-xs font-semibold text-secondary hover:bg-secondary/20 disabled:opacity-60"
+        >
+          {pushing ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <RefreshCw className="h-4 w-4" />
+          )}
+          Push Local Blogs to WordPress
         </button>
 
         <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">

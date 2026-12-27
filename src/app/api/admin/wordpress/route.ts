@@ -6,6 +6,7 @@ import { getWordPressConfig } from "@/lib/wordpress/wordpress.config";
 import {
   getWpSyncLogs,
   importAllFromWordPress,
+  pushAllNativeBlogsToWordPress,
 } from "@/lib/wordpress/wordpress.sync";
 
 async function requireAdmin() {
@@ -57,6 +58,11 @@ export async function POST(req: Request) {
 
     if (body.action === "import") {
       const summary = await importAllFromWordPress();
+      return NextResponse.json({ ok: true, summary });
+    }
+
+    if (body.action === "push_all") {
+      const summary = await pushAllNativeBlogsToWordPress();
       return NextResponse.json({ ok: true, summary });
     }
 
