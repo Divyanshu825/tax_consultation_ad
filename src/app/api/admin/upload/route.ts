@@ -1,7 +1,6 @@
-import crypto from "crypto";
+import { v2 as cloudinary } from "cloudinary";
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/auth/session";
-import { getAdminStorage } from "@/lib/firebase/admin";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -17,28 +16,43 @@ const ALLOWED_DOC_TYPES = new Set([
   "text/csv",
 ]);
 
+function isCloudinaryConfigured() {
+  return Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET
+  );
+}
+
 export async function POST(request: Request) {
   const auth = await requireApiSession("author");
   if ("error" in auth) return auth.error;
 
-  const storage = getAdminStorage();
-  if (!storage) {
+  if (!isCloudinaryConfigured()) {
     return NextResponse.json(
       {
         error:
-          "Firebase Storage is not configured. Set FIREBASE_STORAGE_BUCKET or NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET in .env.local, or paste an external HTTPS URL.",
+          "Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in your environment variables.",
       },
       { status: 503 }
     );
   }
 
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  });
+
   try {
     const formData = await request.formData();
     const file = formData.get("file");
-    const folder = ((formData.get("folder") as string) || "public/uploads").replace(
-      /[^a-zA-Z0-9/_-]/g,
-      ""
-    );
+    const rawFolder = (
+      (formData.get("folder") as string) || "taxpecharcha/blogs/covers"
+    ).replace(/[^a-zA-Z0-9/_-]/g, "");
+    const folder = rawFolder.startsWith("taxpecharcha/")
+      ? rawFolder
+      : `taxpecharcha/${rawFolder}`;
 
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file provided." }, { status: 400 });
@@ -65,23 +79,27 @@ export async function POST(request: Request) {
       );
     }
 
-    const bucket = storage.bucket();
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const objectPath = `${folder}/${Date.now()}-${crypto.randomBytes(4).toString("hex")}-${safeName}`;
     const buffer = Buffer.from(await file.arrayBuffer());
+    const dataUri = `data:${file.type};base64,${buffer.toString("base64")}`;
 
-    const gcsFile = bucket.file(objectPath);
-    await gcsFile.save(buffer, {
-      metadata: {
-        contentType: file.type,
-      },
+    const result = await cloudinary.uploader.upload(dataUri, {
+      folder,
+      resource_type: isImage ? "image" : "raw",
+      use_filename: true,
+      unique_filename: true,
     });
-    await gcsFile.makePublic();
 
-    const publicUrl = `https://storage.googleapis.com/${bucket.name}/${objectPath}`;
-    return NextResponse.json({ ok: true, url: publicUrl, filename: file.name }, { status: 201 });
+    return NextResponse.json(
+      {
+        ok: true,
+        url: result.secure_url,
+        publicId: result.public_id,
+        filename: file.name,
+      },
+      { status: 201 }
+    );
   } catch (error) {
-    console.error("Storage upload error:", error);
+    console.error("Cloudinary upload error:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Upload failed." },
       { status: 500 }
